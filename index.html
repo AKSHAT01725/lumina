@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowo — Workflow Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #08090c;
+  --bg2:      #0e1016;
+  --bg3:      #13151d;
+  --border:   rgba(255,255,255,0.06);
+  --border2:  rgba(255,255,255,0.11);
+  --border3:  rgba(255,255,255,0.18);
+  --text:     #e8eaf2;
+  --text2:    #8b90a8;
+  --text3:    #555a70;
+  --accent:   #4f6ef7;
+  --accent2:  #7b93ff;
+  --green:    #0dc48a;
+  --amber:    #e8a328;
+  --red:      #f05252;
+  --serif:    'Instrument Serif', Georgia, serif;
+  --sans:     'Geist', system-ui, sans-serif;
+  --r:        10px;
+  --r2:       16px;
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-weight: 400;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── UTILITIES ─── */
+.container { max-width: 1160px; margin: 0 auto; padding: 0 48px; }
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.65s cubic-bezier(.16,1,.3,1), transform 0.65s cubic-bezier(.16,1,.3,1); }
+.revealed { opacity: 1; transform: none; }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: 64px;
+  display: flex; align-items: center;
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(24px) saturate(1.4);
+  background: rgba(8,9,12,0.82);
+}
+.nav-inner {
+  width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 48px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 21px;
+  color: var(--text);
+  letter-spacing: -0.3px;
+  display: flex; align-items: center; gap: 8px;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 26px; 
+  height: 26px; 
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-mark svg { width: 24px; height: 24px; }
+.nav-links { display: flex; gap: 0; list-style: none; }
+.nav-links a {
+  text-decoration: none; color: var(--text2);
+  font-size: 14px; font-weight: 400;
+  padding: 8px 16px;
+  border-radius: 7px;
+  transition: color 0.15s, background 0.15s;
+}
+.nav-links a:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+.nav-right { display: flex; gap: 8px; align-items: center; }
+.btn-sm {
+  padding: 7px 16px; border-radius: 8px; font-size: 13.5px;
+  font-family: var(--sans); font-weight: 500; cursor: pointer;
+  transition: all 0.18s; line-height: 1;
+}
+.btn-ghost { background: none; border: 1px solid var(--border2); color: var(--text2); }
+.btn-ghost:hover { border-color: var(--border3); color: var(--text); }
+.btn-solid { background: var(--accent); border: 1px solid transparent; color: #fff; }
+.btn-solid:hover { background: var(--accent2); transform: translateY(-1px); }
+
+/* ─── HERO ─── */
+.hero {
+  min-height: 100vh;
+  padding: 140px 48px 100px;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.hero-noise {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  background-size: 200px;
+  opacity: 0.4;
+}
+.hero-radial {
+  position: absolute; pointer-events: none;
+  width: 900px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(79,110,247,0.09) 0%, transparent 65%);
+  top: 10%; left: 50%; transform: translateX(-50%);
+}
+.hero-line-top {
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(79,110,247,0.4) 50%, transparent 100%);
+}
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(79,110,247,0.08);
+  border: 1px solid rgba(79,110,247,0.2);
+  padding: 5px 14px 5px 10px;
+  border-radius: 100px;
+  font-size: 12.5px; font-weight: 500; color: var(--accent2);
+  margin-bottom: 36px;
+  animation: fadeUp 0.5s ease both;
+}
+.eyebrow-dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(13,196,138,0.15); border: 1px solid rgba(13,196,138,0.35);
+  display: flex; align-items: center; justify-content: center;
+}
+.eyebrow-dot::after {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green); animation: pulse 2s ease-in-out infinite;
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(52px, 7vw, 88px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -2.5px;
+  color: var(--text);
+  margin-bottom: 28px;
+  max-width: 820px;
+  animation: fadeUp 0.6s 0.08s ease both;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent2);
+}
+.hero-sub {
+  font-size: 17px; font-weight: 300;
+  color: var(--text2); max-width: 500px;
+  line-height: 1.75; margin-bottom: 48px;
+  animation: fadeUp 0.6s 0.16s ease both;
+}
+.hero-actions {
+  display: flex; gap: 12px; align-items: center;
+  animation: fadeUp 0.6s 0.22s ease both;
+}
+.btn-lg {
+  padding: 13px 28px; border-radius: 10px;
+  font-family: var(--sans); font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; line-height: 1;
+}
+.btn-primary-lg {
+  background: var(--accent); border: 1px solid transparent; color: #fff;
+  display: flex; align-items: center; gap: 8px;
+}
+.btn-primary-lg:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(79,110,247,0.28); }
+.btn-outline-lg { background: none; border: 1px solid var(--border2); color: var(--text2); }
+.btn-outline-lg:hover { border-color: var(--border3); color: var(--text); }
+.hero-meta {
+  margin-top: 18px; font-size: 12.5px; color: var(--text3);
+  display: flex; align-items: center; gap: 20px;
+  animation: fadeUp 0.6s 0.28s ease both;
+}
+.hero-meta-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--text3); }
+
+/* ─── DASHBOARD MOCKUP ─── */
+.mockup-outer {
+  margin-top: 72px; width: 100%; max-width: 900px; position: relative;
+  animation: fadeUp 0.7s 0.36s ease both;
+}
+.mockup-fade {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 180px;
+  background: linear-gradient(to top, var(--bg) 0%, transparent 100%);
+  pointer-events: none; z-index: 2; border-radius: 0 0 18px 18px;
+}
+.mockup {
+  border-radius: 18px;
+  border: 1px solid var(--border2);
+  overflow: hidden;
+  background: var(--bg2);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 48px 80px rgba(0,0,0,0.6), 0 0 80px rgba(79,110,247,0.07);
+}
+.mockup-titlebar {
+  background: var(--bg3); height: 42px;
+  display: flex; align-items: center; padding: 0 16px; gap: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.tbar-dot { width: 10px; height: 10px; border-radius: 50%; }
+.tbar-dot:nth-child(1) { background: #ff5f57; }
+.tbar-dot:nth-child(2) { background: #febc2e; }
+.tbar-dot:nth-child(3) { background: #28c840; }
+.tbar-url {
+  flex: 1; display: flex; justify-content: center;
+}
+.tbar-pill {
+  background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+  padding: 4px 14px; border-radius: 6px;
+  font-size: 11.5px; color: var(--text3); display: flex; align-items: center; gap: 6px;
+}
+.mockup-content { display: flex; height: 380px; }
+.mock-aside {
+  width: 210px; background: var(--bg3); border-right: 1px solid var(--border);
+  padding: 16px 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.mock-section-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; padding: 8px 8px 4px; }
+.mock-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 10px; border-radius: 7px; font-size: 12.5px; color: var(--text3);
+}
+.mock-item.on { background: rgba(79,110,247,0.12); color: var(--accent2); }
+.mock-item-icon {
+  width: 15px; height: 15px; border-radius: 4px;
+  background: currentColor; opacity: 0.45; flex-shrink: 0;
+}
+.mock-main { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+.mock-header { display: flex; justify-content: space-between; align-items: center; }
+.mock-title { font-size: 14px; font-weight: 600; }
+.mock-date { font-size: 11px; color: var(--text3); }
+.mock-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.kpi {
+  background: rgba(255,255,255,0.025); border: 1px solid var(--border);
+  border-radius: 9px; padding: 12px 14px;
+}
+.kpi-label { font-size: 10.5px; color: var(--text3); margin-bottom: 5px; }
+.kpi-val { font-size: 20px; font-weight: 600; font-family: var(--serif); letter-spacing: -0.5px; }
+.kpi-val.blue { color: var(--accent2); }
+.kpi-val.green { color: var(--green); }
+.kpi-val.amber { color: var(--amber); }
+.kpi-change { font-size: 10px; color: var(--green); margin-top: 2px; }
+.mock-chart-area {
+  flex: 1; background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+  border-radius: 9px; padding: 14px; display: flex; flex-direction: column;
+}
+.mock-chart-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.mock-chart-title { font-size: 11px; color: var(--text2); font-weight: 500; }
+.mock-chart-legend { display: flex; gap: 12px; }
+.legend-item { font-size: 10px; color: var(--text3); display: flex; align-items: center; gap: 4px; }
+.legend-dot { width: 6px; height: 6px; border-radius: 50%; }
+.bar-chart { display: flex; align-items: flex-end; gap: 5px; flex: 1; }
+.bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar-pair { display: flex; gap: 2px; align-items: flex-end; width: 100%; }
+.bar-col { flex: 1; border-radius: 3px 3px 0 0; min-height: 4px; }
+.bar-day { font-size: 9px; color: var(--text3); }
+
+/* ─── LOGOS ─── */
+.logos-section {
+  border-top: 1px solid var(--border);
+  padding: 48px 48px;
+}
+.logos-inner { max-width: 1160px; margin: 0 auto; }
+.logos-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 28px; text-align: center; }
+.logos-row { display: flex; justify-content: center; align-items: center; gap: 56px; flex-wrap: wrap; }
+.logo-name { font-family: var(--serif); font-size: 19px; color: rgba(255,255,255,0.14); font-weight: 400; letter-spacing: -0.3px; }
+
+/* ─── SECTIONS ─── */
+section.padded { padding: 110px 48px; }
+.section-wrap { max-width: 1160px; margin: 0 auto; }
+
+.tag {
+  display: inline-block;
+  font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--accent2);
+  margin-bottom: 18px;
+}
+.section-h {
+  font-family: var(--serif);
+  font-size: clamp(34px, 4.5vw, 56px);
+  font-weight: 400; letter-spacing: -1.5px; line-height: 1.1;
+  margin-bottom: 18px;
+}
+.section-h em { font-style: italic; color: var(--text2); }
+.section-p { font-size: 16px; color: var(--text2); font-weight: 300; line-height: 1.75; max-width: 480px; }
+
+/* ─── FEATURES ─── */
+.features-top { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: end; margin-bottom: 60px; }
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden; }
+.feat {
+  background: var(--bg2); padding: 32px 28px;
+  border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+  position: relative;
+}
+.feat:hover { background: var(--bg3); }
+.feat:nth-child(3n) { border-right: none; }
+.feat:nth-last-child(-n+3) { border-bottom: none; }
+.feat-num { font-size: 11px; color: var(--text3); font-weight: 500; letter-spacing: 0.08em; margin-bottom: 24px; }
+.feat-icon-wrap {
+  width: 40px; height: 40px; border-radius: 9px;
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 18px; font-size: 17px;
+  background: rgba(255,255,255,0.03);
+}
+.feat h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.2px; color: var(--text); }
+.feat p { font-size: 13.5px; color: var(--text2); line-height: 1.7; font-weight: 300; }
+
+/* ─── HOW IT WORKS ─── */
+.how-section { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; }
+.steps-list { display: flex; flex-direction: column; margin-top: 48px; }
+.step-item {
+  display: flex; gap: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.step-item:first-child { padding-top: 0; }
+.step-item:last-child { border-bottom: none; }
+.step-n {
+  font-family: var(--serif); font-size: 13px; color: var(--text3);
+  min-width: 24px; padding-top: 2px;
+}
+.step-body h4 { font-size: 15px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+.step-body p { font-size: 13.5px; color: var(--text2); font-weight: 300; line-height: 1.65; }
+
+.flow-card {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: var(--r2); padding: 28px; display: flex; flex-direction: column; gap: 10px;
+}
+.flow-top-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 4px; }
+.flow-node {
+  padding: 9px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.node-trigger { background: rgba(79,110,247,0.1); border: 1px solid rgba(79,110,247,0.22); color: var(--accent2); }
+.node-action  { background: rgba(232,163,40,0.08); border: 1px solid rgba(232,163,40,0.22); color: var(--amber); }
+.node-branch  { background: rgba(13,196,138,0.08); border: 1px solid rgba(13,196,138,0.22); color: var(--green); }
+.node-end     { background: rgba(255,255,255,0.04); border: 1px solid var(--border2); color: var(--text2); }
+.flow-connector {
+  display: flex; align-items: center; gap: 10px;
+  margin-left: 16px; padding: 2px 0;
+}
+.flow-line { width: 1px; height: 20px; background: var(--border2); margin-left: 16px; }
+.flow-branch-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.flow-status {
+  margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--border);
+  display: flex; gap: 20px;
+}
+.status-pill {
+  font-size: 11.5px; display: flex; align-items: center; gap: 6px;
+}
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s ease-in-out infinite; }
+
+/* ─── METRICS ─── */
+.metrics-section { border-bottom: 1px solid var(--border); }
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden; }
+.metric-cell {
+  background: var(--bg2); padding: 36px 32px;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+.metric-cell:last-child { border-right: none; }
+.metric-val {
+  font-family: var(--serif);
+  font-size: 48px; font-weight: 400; letter-spacing: -2px;
+  margin-bottom: 6px;
+}
+.metric-val.c1 { color: var(--accent2); }
+.metric-val.c2 { color: var(--green); }
+.metric-val.c3 { color: var(--amber); }
+.metric-val.c4 { color: var(--text); }
+.metric-label { font-size: 13.5px; color: var(--text2); font-weight: 300; }
+
+/* ─── PRICING ─── */
+.pricing-header { text-align: center; margin-bottom: 60px; }
+.pricing-header .section-p { margin: 0 auto; }
+.toggle-wrap {
+  display: inline-flex; background: var(--bg3); border: 1px solid var(--border); border-radius: 9px; padding: 4px; gap: 2px; margin-top: 28px;
+}
+.toggle-btn {
+  padding: 7px 18px; border-radius: 7px; font-size: 13px;
+  font-family: var(--sans); font-weight: 500; cursor: pointer; border: none;
+  transition: all 0.2s; color: var(--text2); background: none;
+}
+.toggle-btn.active { background: var(--bg); border: 1px solid var(--border2); color: var(--text); }
+.save-chip {
+  display: inline-block; font-size: 10.5px; font-weight: 600;
+  background: rgba(13,196,138,0.12); border: 1px solid rgba(13,196,138,0.25);
+  color: var(--green); padding: 2px 8px; border-radius: 100px; margin-left: 8px;
+}
+
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.plan-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 32px; position: relative;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.plan-card:hover { transform: translateY(-3px); }
+.plan-card.featured { background: var(--bg3); border-color: rgba(79,110,247,0.35); }
+.plan-card.featured::before {
+  content: 'Most popular';
+  position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: #fff; font-size: 11px; font-weight: 600;
+  padding: 3px 14px; border-radius: 100px; letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.plan-name { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text2); margin-bottom: 14px; }
+.plan-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 6px; }
+.plan-price-val { font-family: var(--serif); font-size: 48px; letter-spacing: -2px; font-weight: 400; }
+.plan-price-per { font-size: 14px; color: var(--text2); font-weight: 300; }
+.plan-desc { font-size: 13.5px; color: var(--text2); font-weight: 300; line-height: 1.6; margin-bottom: 26px; border-bottom: 1px solid var(--border); padding-bottom: 26px; }
+.plan-features { display: flex; flex-direction: column; gap: 11px; margin-bottom: 28px; }
+.plan-feat { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--text2); }
+.feat-check {
+  width: 16px; height: 16px; min-width: 16px; margin-top: 1px;
+  border-radius: 50%; background: rgba(13,196,138,0.1); border: 1px solid rgba(13,196,138,0.3);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.feat-check::after {
+  content: ''; width: 4px; height: 3px;
+  border-left: 1.5px solid var(--green); border-bottom: 1.5px solid var(--green);
+  transform: rotate(-45deg) translateY(-0.5px);
+}
+.btn-plan-action {
+  width: 100%; padding: 11px; border-radius: 9px;
+  font-size: 13.5px; font-weight: 500; font-family: var(--sans);
+  cursor: pointer; transition: all 0.18s; letter-spacing: -0.1px;
+}
+.btn-plan-ghost { background: none; border: 1px solid var(--border2); color: var(--text2); }
+.btn-plan-ghost:hover { border-color: var(--border3); color: var(--text); }
+.btn-plan-accent { background: var(--accent); border: 1px solid transparent; color: #fff; }
+.btn-plan-accent:hover { background: var(--accent2); }
+
+/* ─── TESTIMONIALS ─── */
+.testi-section { border-top: 1px solid var(--border); }
+.testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 60px; }
+.testi-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); padding: 28px; }
+.testi-stars { color: var(--amber); font-size: 12px; letter-spacing: 2px; margin-bottom: 16px; }
+.testi-quote {
+  font-family: var(--serif); font-size: 16px; font-style: italic;
+  line-height: 1.75; color: var(--text); margin-bottom: 24px;
+  font-weight: 400;
+}
+.testi-person { display: flex; align-items: center; gap: 12px; }
+.testi-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  font-family: var(--serif); font-size: 13px; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 400; letter-spacing: 0.5px;
+}
+.testi-info-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.testi-info-role { font-size: 12px; color: var(--text3); margin-top: 1px; }
+
+/* ─── CTA ─── */
+.cta-section {
+  border-top: 1px solid var(--border);
+  padding: 130px 48px;
+  position: relative; overflow: hidden;
+  text-align: center;
+}
+.cta-glow {
+  position: absolute; pointer-events: none;
+  width: 800px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(79,110,247,0.1) 0%, transparent 65%);
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+.cta-h {
+  font-family: var(--serif);
+  font-size: clamp(38px, 5.5vw, 68px);
+  font-weight: 400; letter-spacing: -2px; line-height: 1.1;
+  margin-bottom: 20px;
+}
+.cta-h em { font-style: italic; color: var(--accent2); }
+.cta-sub { font-size: 16px; color: var(--text2); font-weight: 300; margin-bottom: 48px; }
+.cta-form { display: flex; gap: 10px; justify-content: center; max-width: 440px; margin: 0 auto; }
+.email-input {
+  flex: 1; background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 13px 18px;
+  font-size: 14.5px; font-family: var(--sans); color: var(--text);
+  outline: none; transition: border-color 0.2s;
+}
+.email-input:focus { border-color: rgba(79,110,247,0.45); }
+.email-input::placeholder { color: var(--text3); }
+.cta-trust { margin-top: 16px; font-size: 12px; color: var(--text3); display: flex; gap: 18px; justify-content: center; align-items: center; }
+.cta-trust-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--text3); }
+
+/* ─── FOOTER ─── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 48px;
+}
+.footer-inner {
+  max-width: 1160px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-left { display: flex; flex-direction: column; gap: 6px; }
+.footer-tagline { font-size: 12.5px; color: var(--text3); margin-top: 4px; }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a { text-decoration: none; font-size: 13px; color: var(--text3); transition: color 0.15s; }
+.footer-links a:hover { color: var(--text2); }
+.footer-copy { font-size: 12.5px; color: var(--text3); }
+
+/* ─── KEYFRAMES ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .container, .nav-inner, .hero, .logos-inner, section.padded, .logos-section, .cta-section, footer { padding-left: 24px; padding-right: 24px; }
+  .nav-links { display: none; }
+  .features-top, .how-grid { grid-template-columns: 1fr; gap: 48px; }
+  .features-grid, .pricing-grid, .testi-grid { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .mock-aside { display: none; }
+  .mock-kpis { grid-template-columns: repeat(2, 1fr); }
+  .footer-inner { flex-direction: column; gap: 24px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="grad" x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="#7b93ff"/>
+              <stop offset="100%" stop-color="#4f6ef7"/>
+            </linearGradient>
+          </defs>
+          <circle cx="24" cy="24" r="6" fill="#ffffff"/>
+          <circle cx="24" cy="10"  r="3.2" fill="url(#grad)"/>
+          <circle cx="35" cy="15" r="3.2" fill="url(#grad)"/>
+          <circle cx="35" cy="33" r="3.2" fill="url(#grad)"/>
+          <circle cx="24" cy="38" r="3.2" fill="url(#grad)"/>
+          <circle cx="13" cy="33" r="3.2" fill="url(#grad)"/>
+          <circle cx="13" cy="15" r="3.2" fill="url(#grad)"/>
+          <line x1="24" y1="24" x2="24" y2="10"  stroke="url(#grad)" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="24" y1="24" x2="35" y2="15" stroke="url(#grad)" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="24" y1="24" x2="35" y2="33" stroke="url(#grad)" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="24" y1="24" x2="24" y2="38" stroke="url(#grad)" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="24" y1="24" x2="13" y2="33" stroke="url(#grad)" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="24" y1="24" x2="13" y2="15" stroke="url(#grad)" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="24" cy="24" r="21" stroke="url(#grad)" stroke-width="1" stroke-opacity="0.25" fill="none"/>
+        </svg>
+      </div>
+      Lumina
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#">Docs</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="btn-sm btn-ghost">Sign in</button>
+      <button class="btn-sm btn-solid">Get started →</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<div class="hero">
+  <div class="hero-noise"></div>
+  <div class="hero-radial"></div>
+  <div class="hero-line-top"></div>
+
+  <div class="eyebrow">
+    <div class="eyebrow-dot"></div>
+    Public beta — free plan, no credit card
+  </div>
+
+  <h1>Automate your work.<br><em>Reclaim your time.</em></h1>
+
+  <p class="hero-sub">
+    Flowo connects your tools, automates the repetitive, and puts the insights that matter directly in front of your team.
+  </p>
+
+  <div class="hero-actions">
+    <button class="btn-lg btn-primary-lg">
+      Start for free
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="btn-lg btn-outline-lg">Watch a demo</button>
+  </div>
+
+  <div class="hero-meta">
+    <span>14-day free trial</span>
+    <span class="hero-meta-sep"></span>
+    <span>No credit card required</span>
+    <span class="hero-meta-sep"></span>
+    <span>Cancel anytime</span>
+  </div>
+
+  <div class="mockup-outer">
+    <div class="mockup-fade"></div>
+    <div class="mockup">
+      <div class="mockup-titlebar">
+        <div class="tbar-dot"></div>
+        <div class="tbar-dot"></div>
+        <div class="tbar-dot"></div>
+        <div class="tbar-url">
+          <div class="tbar-pill">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1" y="3" width="8" height="6" rx="1.5" stroke="#555a70" stroke-width="1"/><path d="M3 3V2.5a2 2 0 014 0V3" stroke="#555a70" stroke-width="1"/></svg>
+            app.lumina.io/dashboard
+          </div>
+        </div>
+      </div>
+      <div class="mockup-content">
+        <div class="mock-aside">
+          <div class="mock-section-label">Workspace</div>
+          <div class="mock-item on"><div class="mock-item-icon"></div> Overview</div>
+          <div class="mock-item"><div class="mock-item-icon"></div> Workflows</div>
+          <div class="mock-item"><div class="mock-item-icon"></div> Runs</div>
+          <div class="mock-section-label" style="margin-top:8px;">Analytics</div>
+          <div class="mock-item"><div class="mock-item-icon"></div> Metrics</div>
+          <div class="mock-item"><div class="mock-item-icon"></div> Reports</div>
+          <div class="mock-section-label" style="margin-top:8px;">Settings</div>
+          <div class="mock-item"><div class="mock-item-icon"></div> Integrations</div>
+          <div class="mock-item"><div class="mock-item-icon"></div> Team</div>
+        </div>
+        <div class="mock-main">
+          <div class="mock-header">
+            <div class="mock-title">Good morning, Alex</div>
+            <div class="mock-date">March 16, 2026</div>
+          </div>
+          <div class="mock-kpis">
+            <div class="kpi">
+              <div class="kpi-label">Active flows</div>
+              <div class="kpi-val blue">24</div>
+              <div class="kpi-change">↑ 3 this week</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Tasks automated</div>
+              <div class="kpi-val green">4,891</div>
+              <div class="kpi-change">↑ 12% vs last week</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Hours saved</div>
+              <div class="kpi-val amber">182h</div>
+              <div class="kpi-change">↑ 8h this week</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Success rate</div>
+              <div class="kpi-val">99.2%</div>
+              <div class="kpi-change" style="color:var(--text3);">Stable</div>
+            </div>
+          </div>
+          <div class="mock-chart-area">
+            <div class="mock-chart-top">
+              <div class="mock-chart-title">Automation runs — last 7 days</div>
+              <div class="mock-chart-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:var(--accent2)"></div> Runs</div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Success</div>
+              </div>
+            </div>
+            <div class="bar-chart">
+              <div class="bar-group">
+                <div class="bar-pair">
+                  <div class="bar-col" style="height:48px;background:rgba(123,147,255,0.35)"></div>
+                  <div class="bar-col" style="height:44px;background:rgba(13,196,138,0.3)"></div>
+                </div>
+                <div class="bar-day">Mon</div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-pair">
+                  <div class="bar-col" style="height:64px;background:rgba(123,147,255,0.45)"></div>
+                  <div class="bar-col" style="height:61px;background:rgba(13,196,138,0.4)"></div>
+                </div>
+                <div class="bar-day">Tue</div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-pair">
+                  <div class="bar-col" style="height:52px;background:rgba(123,147,255,0.35)"></div>
+                  <div class="bar-col" style="height:50px;background:rgba(13,196,138,0.3)"></div>
+                </div>
+                <div class="bar-day">Wed</div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-pair">
+                  <div class="bar-col" style="height:80px;background:rgba(123,147,255,0.5)"></div>
+                  <div class="bar-col" style="height:77px;background:rgba(13,196,138,0.45)"></div>
+                </div>
+                <div class="bar-day">Thu</div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-pair">
+                  <div class="bar-col" style="height:70px;background:rgba(123,147,255,0.45)"></div>
+                  <div class="bar-col" style="height:67px;background:rgba(13,196,138,0.4)"></div>
+                </div>
+                <div class="bar-day">Fri</div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-pair">
+                  <div class="bar-col" style="height:96px;background:var(--accent2)"></div>
+                  <div class="bar-col" style="height:93px;background:var(--green)"></div>
+                </div>
+                <div class="bar-day">Sat</div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-pair">
+                  <div class="bar-col" style="height:84px;background:rgba(123,147,255,0.7)"></div>
+                  <div class="bar-col" style="height:82px;background:rgba(13,196,138,0.65)"></div>
+                </div>
+                <div class="bar-day">Sun</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── LOGOS ─── -->
+<div class="logos-section reveal">
+  <div class="logos-inner">
+    <div class="logos-label">Trusted by teams at</div>
+    <div class="logos-row">
+      <span class="logo-name">Notion</span>
+      <span class="logo-name">Linear</span>
+      <span class="logo-name">Vercel</span>
+      <span class="logo-name">Stripe</span>
+      <span class="logo-name">Figma</span>
+      <span class="logo-name">Loom</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─── FEATURES ─── -->
+<section class="padded" id="features">
+  <div class="section-wrap">
+    <div class="features-top">
+      <div>
+        <div class="tag reveal">Features</div>
+        <h2 class="section-h reveal">Built for teams<br><em>who move fast</em></h2>
+      </div>
+      <p class="section-p reveal" style="align-self:end;">From no-code visual builders to deep API access — Lumina adapts to how your team actually works, not the other way around.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat reveal">
+        <div class="feat-num">01</div>
+        <div class="feat-icon-wrap">⚡</div>
+        <h3>Visual flow builder</h3>
+        <p>Drag, drop, and connect actions with precision. Build complex automations in minutes without writing a single line of code.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-num">02</div>
+        <div class="feat-icon-wrap">🔗</div>
+        <h3>200+ integrations</h3>
+        <p>Native connections to Slack, Notion, GitHub, Stripe, and more. Build custom integrations using our clean REST API.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-num">03</div>
+        <div class="feat-icon-wrap">🧠</div>
+        <h3>AI-powered steps</h3>
+        <p>Embed language models directly into any flow. Summarise, classify, extract, or generate — on demand, automatically.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-num">04</div>
+        <div class="feat-icon-wrap">📊</div>
+        <h3>Real-time analytics</h3>
+        <p>Track every run and surface errors instantly. Understand exactly where time is saved across your entire organisation.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-num">05</div>
+        <div class="feat-icon-wrap">🛡️</div>
+        <h3>Enterprise-grade security</h3>
+        <p>SOC 2 Type II compliant. SSO, granular permissions, audit logs, and end-to-end encryption built in from day one.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="feat-num">06</div>
+        <div class="feat-icon-wrap">👥</div>
+        <h3>Team collaboration</h3>
+        <p>Share, fork, and co-edit flows with your team. Full version history means you can always roll back to what worked.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── METRICS ─── -->
+<section class="padded metrics-section" style="padding-top:0;">
+  <div class="section-wrap">
+    <div class="metrics-grid">
+      <div class="metric-cell reveal">
+        <div class="metric-val c1">12k+</div>
+        <div class="metric-label">Teams using Flowo</div>
+      </div>
+      <div class="metric-cell reveal">
+        <div class="metric-val c2">2.4M</div>
+        <div class="metric-label">Automations run weekly</div>
+      </div>
+      <div class="metric-cell reveal">
+        <div class="metric-val c3">99.9%</div>
+        <div class="metric-label">Uptime SLA</div>
+      </div>
+      <div class="metric-cell reveal">
+        <div class="metric-val c4">8.2h</div>
+        <div class="metric-label">Average weekly hours saved</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ─── -->
+<section class="padded how-section" id="how">
+  <div class="section-wrap">
+    <div class="how-grid">
+      <div>
+        <div class="tag reveal">How it works</div>
+        <h2 class="section-h reveal">From idea to running<br><em>in under 5 minutes</em></h2>
+        <div class="steps-list">
+          <div class="step-item reveal">
+            <div class="step-n">01</div>
+            <div class="step-body">
+              <h4>Connect your tools</h4>
+              <p>Authenticate your apps in one click. OAuth is handled automatically, all tokens are encrypted and stored securely.</p>
+            </div>
+          </div>
+          <div class="step-item reveal">
+            <div class="step-n">02</div>
+            <div class="step-body">
+              <h4>Build your flow</h4>
+              <p>Use the visual editor to compose your automation, or describe what you want in plain English and let our AI draft it for you.</p>
+            </div>
+          </div>
+          <div class="step-item reveal">
+            <div class="step-n">03</div>
+            <div class="step-body">
+              <h4>Set a trigger and go live</h4>
+              <p>Schedule, trigger on events, or run on demand. Monitoring, error alerting, and retry logic are built in automatically.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="flow-card">
+          <div class="flow-top-label">Live example</div>
+          <div><span class="flow-node node-trigger">⚡ New form submission</span></div>
+          <div class="flow-line"></div>
+          <div><span class="flow-node node-action">🧠 AI: classify intent</span></div>
+          <div class="flow-line"></div>
+          <div style="font-size:11px;color:var(--text3);margin-left:4px;">Branch on result</div>
+          <div class="flow-branch-row" style="margin-top:4px;">
+            <div>
+              <span class="flow-node node-branch">Sales lead</span>
+              <div style="font-size:11px;color:var(--text3);margin:6px 0 4px 4px;">→</div>
+              <span class="flow-node node-end">Notify #sales</span>
+            </div>
+            <div>
+              <span class="flow-node node-branch">Support</span>
+              <div style="font-size:11px;color:var(--text3);margin:6px 0 4px 4px;">→</div>
+              <span class="flow-node node-end">Create ticket</span>
+            </div>
+          </div>
+          <div class="flow-status">
+            <div class="status-pill"><div class="status-dot"></div><span style="font-size:11.5px;color:var(--green);">Live</span></div>
+            <div class="status-pill" style="color:var(--text3);font-size:11.5px;">8 runs today</div>
+            <div class="status-pill" style="color:var(--text3);font-size:11.5px;">Last run: 3 min ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRICING ─── -->
+<section class="padded" id="pricing">
+  <div class="section-wrap">
+    <div class="pricing-header">
+      <div class="tag reveal">Pricing</div>
+      <h2 class="section-h reveal">Transparent pricing,<br><em>no surprises</em></h2>
+      <p class="section-p reveal">Scale from solo to enterprise. Every plan includes a 14-day free trial.</p>
+      <div class="toggle-wrap reveal">
+        <button class="toggle-btn active" id="monthly-btn" onclick="setAnnual(false)">Monthly</button>
+        <button class="toggle-btn" id="annual-btn" onclick="setAnnual(true)">Annual <span class="save-chip">Save 25%</span></button>
+      </div>
+    </div>
+    <div class="pricing-grid">
+      <div class="plan-card reveal">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price">
+          <div class="plan-price-val" id="p1">$0</div>
+          <div class="plan-price-per">/month</div>
+        </div>
+        <div class="plan-desc">For individuals and small teams exploring automation.</div>
+        <div class="plan-features">
+          <div class="plan-feat"><div class="feat-check"></div> 5 active workflows</div>
+          <div class="plan-feat"><div class="feat-check"></div> 500 runs per month</div>
+          <div class="plan-feat"><div class="feat-check"></div> 10 app integrations</div>
+          <div class="plan-feat"><div class="feat-check"></div> Community support</div>
+        </div>
+        <button class="btn-plan-action btn-plan-ghost">Get started free</button>
+      </div>
+      <div class="plan-card featured reveal">
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">
+          <div class="plan-price-val" id="p2">$29</div>
+          <div class="plan-price-per">/month</div>
+        </div>
+        <div class="plan-desc">For growing teams that need power and reliability at scale.</div>
+        <div class="plan-features">
+          <div class="plan-feat"><div class="feat-check"></div> Unlimited workflows</div>
+          <div class="plan-feat"><div class="feat-check"></div> 50,000 runs per month</div>
+          <div class="plan-feat"><div class="feat-check"></div> All integrations</div>
+          <div class="plan-feat"><div class="feat-check"></div> AI-powered steps</div>
+          <div class="plan-feat"><div class="feat-check"></div> Priority support</div>
+        </div>
+        <button class="btn-plan-action btn-plan-accent">Start Pro trial</button>
+      </div>
+      <div class="plan-card reveal">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price">
+          <div class="plan-price-val">Custom</div>
+        </div>
+        <div class="plan-desc">For large organisations with advanced security and compliance requirements.</div>
+        <div class="plan-features">
+          <div class="plan-feat"><div class="feat-check"></div> Everything in Pro</div>
+          <div class="plan-feat"><div class="feat-check"></div> Unlimited runs</div>
+          <div class="plan-feat"><div class="feat-check"></div> SSO + SAML 2.0</div>
+          <div class="plan-feat"><div class="feat-check"></div> Dedicated SLA</div>
+          <div class="plan-feat"><div class="feat-check"></div> Custom contracts</div>
+        </div>
+        <button class="btn-plan-action btn-plan-ghost">Contact sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ─── -->
+<section class="padded testi-section">
+  <div class="section-wrap">
+    <div style="text-align:center;margin-bottom:0;">
+      <div class="tag reveal">Testimonials</div>
+      <h2 class="section-h reveal" style="max-width:560px;margin:0 auto;">Loved by teams<br><em>who value their time</em></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"We replaced three separate tools with Lumina overnight. Our onboarding process went from two hours of manual work to four minutes, automatically."</p>
+        <div class="testi-person">
+          <div class="testi-avatar" style="background:rgba(79,110,247,0.25);">SP</div>
+          <div>
+            <div class="testi-info-name">Sara Park</div>
+            <div class="testi-info-role">Head of Operations · Runway</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"The AI step is genuinely remarkable. We now classify and route every support ticket in real time, with zero engineering resources involved."</p>
+        <div class="testi-person">
+          <div class="testi-avatar" style="background:rgba(13,196,138,0.2);">JM</div>
+          <div>
+            <div class="testi-info-name">James Miller</div>
+            <div class="testi-info-role">CTO · Superblocks</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"Setup took less than an hour. It's the only automation platform I've seen where non-technical teammates actually build their own flows without asking for help."</p>
+        <div class="testi-person">
+          <div class="testi-avatar" style="background:rgba(232,163,40,0.2);">AC</div>
+          <div>
+            <div class="testi-info-name">Aisha Chen</div>
+            <div class="testi-info-role">Product Lead · Coda</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<div class="cta-section">
+  <div class="cta-glow"></div>
+  <div class="tag reveal">Get started</div>
+  <h2 class="cta-h reveal">Stop doing the work<br><em>your tools should do.</em></h2>
+  <p class="cta-sub reveal">Join 12,000+ teams saving hours every week.</p>
+  <div class="cta-form reveal">
+    <input class="email-input" type="email" placeholder="you@company.com">
+    <button class="btn-lg btn-primary-lg">Start free</button>
+  </div>
+  <div class="cta-trust reveal">
+    <span>14-day trial</span>
+    <span class="cta-trust-sep"></span>
+    <span>No card required</span>
+    <span class="cta-trust-sep"></span>
+    <span>Cancel anytime</span>
+  </div>
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-left">
+      <div class="logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="grad" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#7b93ff"/>
+                <stop offset="100%" stop-color="#4f6ef7"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="6" fill="#ffffff"/>
+            <circle cx="24" cy="10"  r="3.2" fill="url(#grad)"/>
+            <circle cx="35" cy="15" r="3.2" fill="url(#grad)"/>
+            <circle cx="35" cy="33" r="3.2" fill="url(#grad)"/>
+            <circle cx="24" cy="38" r="3.2" fill="url(#grad)"/>
+            <circle cx="13" cy="33" r="3.2" fill="url(#grad)"/>
+            <circle cx="13" cy="15" r="3.2" fill="url(#grad)"/>
+            <line x1="24" y1="24" x2="24" y2="10"  stroke="url(#grad)" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="24" y1="24" x2="35" y2="15" stroke="url(#grad)" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="24" y1="24" x2="35" y2="33" stroke="url(#grad)" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="24" y1="24" x2="24" y2="38" stroke="url(#grad)" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="24" y1="24" x2="13" y2="33" stroke="url(#grad)" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="24" y1="24" x2="13" y2="15" stroke="url(#grad)" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="24" cy="24" r="21" stroke="url(#grad)" stroke-width="1" stroke-opacity="0.25" fill="none"/>
+          </svg>
+        </div>
+        Lumina
+      </div>
+      <div class="footer-tagline">Workflow automation for modern teams.</div>
+    </div>
+    <div class="footer-links">
+      <a href="#">Product</a>
+      <a href="#">Pricing</a>
+      <a href="#">Docs</a>
+      <a href="#">Blog</a>
+      <a href="#">Careers</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+    </div>
+    <div class="footer-copy">© 2026 Lumina, Inc.</div>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      const siblings = [...e.target.parentElement.querySelectorAll('.reveal:not(.revealed)')];
+      const idx = siblings.indexOf(e.target);
+      setTimeout(() => e.target.classList.add('revealed'), Math.min(idx, 4) * 70);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Pricing toggle
+function setAnnual(on) {
+  document.getElementById('monthly-btn').classList.toggle('active', !on);
+  document.getElementById('annual-btn').classList.toggle('active', on);
+  document.getElementById('p1').textContent = '$0';
+  document.getElementById('p2').textContent = on ? '$22' : '$29';
+}
+</script>
+</body>
+</html>
